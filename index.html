@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Idea Forge</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    /* === SECTION: DESIGN TOKENS & RESET === */
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-elevated: #26354d;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button,
+    select,
+    textarea,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* === SECTION: STICKY HEADER === */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--panel);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .project-select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-width: 150px;
+      max-width: 220px;
+      color: var(--text);
+    }
+
+    .project-select:focus-visible,
+    .btn:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* === SECTION: BUTTONS === */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:hover {
+      background: var(--panel-elevated);
+      border-color: #475569;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--danger-soft);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--danger);
+    }
+
+    .btn-help {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+    }
+
+    /* === SECTION: MAIN TWO-PANE LAYOUT === */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .pane {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .pane-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    /* === SECTION: LEFT PANE (ACTIONS & INPUTS) === */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-tab {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .action-tab:hover {
+      border-color: #64748b;
+      color: var(--text);
+    }
+
+    .action-tab.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.875rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .left-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+
+    /* === SECTION: RIGHT PANE (OUTPUT & HISTORY) === */
+    .action-bar {
+      width: 100%;
+    }
+
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .prompt-preview {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .history-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-empty {
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .history-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .history-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-content {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.7);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    /* === SECTION: HELP MODAL & TOAST === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .help-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .help-section h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .help-section p,
+    .help-section ul {
+      margin: 0;
+      font-size: 0.875rem;
+      color: #cbd5e1;
+    }
+
+    .help-section ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .help-code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 50;
+      background: #020617;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* === SECTION: RESPONSIVE (MUST STAY AT END OF STYLE) === */
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        padding-bottom: 84px;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .action-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: rgba(15, 23, 42, 0.96);
+        border-top: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+      }
+
+      .toast {
+        bottom: 76px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .sub-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header" data-testid="app-header">
+    <h1 class="brand">
+      <span class="brand-mark" aria-hidden="true">IF</span>
+      <span>Idea Forge</span>
+    </h1>
+    <div class="header-controls">
+      <label for="projectSelect" class="sr-only">アイデア切替</label>
+      <select id="projectSelect" class="project-select" data-testid="project-select" aria-label="アイデア切替"></select>
+      <button type="button" id="newProjectBtn" class="btn" data-testid="new-project-btn">＋新規</button>
+      <button type="button" id="exportJsonBtn" class="btn" data-testid="export-json-btn">JSON保存</button>
+      <button type="button" id="importJsonBtn" class="btn" data-testid="import-json-btn">JSON読込</button>
+      <input type="file" id="importJsonInput" accept="application/json,.json" hidden data-testid="import-json-input">
+      <button type="button" id="helpOpenBtn" class="btn btn-help" data-testid="help-open-btn" aria-label="ヘルプを開く">？</button>
+    </div>
+  </header>
+
+  <main data-testid="main-layout">
+    <section class="pane" aria-label="入力ペイン" data-testid="left-pane">
+      <h2 class="pane-title">1. アイデア入力・アクション選択</h2>
+
+      <div class="action-grid" role="group" aria-label="4アクション切替" data-testid="action-grid">
+        <button type="button" class="action-tab" data-action="brainstorm" data-testid="action-btn-brainstorm">① 壁打ち（広げる）</button>
+        <button type="button" class="action-tab" data-action="subtract" data-testid="action-btn-subtract">② 引き算（削る）</button>
+        <button type="button" class="action-tab" data-action="prototype" data-testid="action-btn-prototype">③ 試作（形にする）</button>
+        <button type="button" class="action-tab" data-action="iterate" data-testid="action-btn-iterate">④ 検証・再練り（磨く）</button>
+      </div>
+
+      <label class="toggle-row" for="aiOptimizeToggle">
+        <input type="checkbox" id="aiOptimizeToggle" checked data-testid="ai-optimize-toggle">
+        <span>設計原則・貼り戻し契約（AI最適化）を付与</span>
+      </label>
+
+      <div class="field-group">
+        <label class="field-label" for="rawNotesInput">1) いま考えていること / 雑メモ・違和感</label>
+        <textarea id="rawNotesInput" data-testid="input-raw-notes" placeholder="思いつき、モヤモヤ、試してみて感じた違和感などをそのまま書く"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="coreNonGoalsInput">2) コア体験（1行）＆ やらないこと</label>
+        <textarea id="coreNonGoalsInput" data-testid="input-core-non-goals" placeholder="コア体験: 〇〇を30秒で△△できる&#10;やらないこと: ログイン機能、複雑な設定画面"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="aiLogInput">3) AIからの採用・検証ログ（貼り戻し枠）</label>
+        <textarea id="aiLogInput" data-testid="input-ai-log" placeholder="AIの回答末尾にある PASTE_BACK ブロックや、試作の稼働チェック結果を貼り戻す"></textarea>
+      </div>
+
+      <div class="left-footer">
+        <button type="button" id="clearInputsBtn" class="btn btn-danger" data-testid="clear-inputs-btn">入力をクリア</button>
+      </div>
+    </section>
+
+    <section class="pane" aria-label="出力と履歴ペイン" data-testid="right-pane">
+      <h2 class="pane-title">2. AI向け構造化出力・練り履歴</h2>
+
+      <div class="action-bar" data-testid="action-bar">
+        <button type="button" id="copyRecordBtn" class="btn btn-primary" data-testid="copy-record-btn">コピーして履歴に記録</button>
+      </div>
+
+      <div class="preview-box">
+        <div class="section-heading-row">
+          <span class="section-label">リアルタイムプレビュー</span>
+        </div>
+        <pre id="promptPreview" class="prompt-preview" data-testid="prompt-preview"></pre>
+      </div>
+
+      <div class="sub-actions">
+        <button type="button" id="exportSpecBtn" class="btn" data-testid="export-spec-btn">IDEA_SPEC.md 書き出し</button>
+        <button type="button" id="copySpecBtn" class="btn" data-testid="copy-spec-btn">IDEA_SPEC.md 全文コピー</button>
+      </div>
+
+      <div class="history-section">
+        <div class="section-heading-row">
+          <span class="section-label">練り履歴</span>
+          <span id="historyCount" class="history-time" data-testid="history-count">0件</span>
+        </div>
+        <div id="historyList" class="history-list" data-testid="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" data-testid="help-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="helpModalTitle" class="modal-title">Idea Forge 使い方ガイド</h2>
+        <button type="button" id="helpCloseBtn" class="btn btn-sm" data-testid="help-close-btn">閉じる</button>
+      </div>
+
+      <section class="help-section">
+        <h3>1. 基本ループ（4アクション）</h3>
+        <ul>
+          <li><strong>① 壁打ち（広げる）</strong>: 雑メモや違和感から、切り口や仮説を広げます。</li>
+          <li><strong>② 引き算（削る）</strong>: コア体験（1行）と「やらないこと」を明確にし、最小MVPに絞ります。</li>
+          <li><strong>③ 試作（形にする）</strong>: 単一HTMLプロトタイプと稼働チェック3項目をAIに出力させます。</li>
+          <li><strong>④ 検証・再練り（磨く）</strong>: 稼働結果と違和感から、次の一手を最大1〜2点に絞って磨きます。</li>
+        </ul>
+      </section>
+
+      <section class="help-section">
+        <h3>2. 貼り戻し枠（PASTE_BACK）の活かし方</h3>
+        <p>
+          「設計原則・貼り戻し契約（AI最適化）を付与」をONにすると、AIの回答末尾に
+          <span class="help-code">=== PASTE_BACK_START ===</span> 〜
+          <span class="help-code">=== PASTE_BACK_END ===</span> の3〜6行要約が付きます。
+          その内容と自分の検証メモを「3) AIからの採用・検証ログ（貼り戻し枠）」へ貼ることで、次のループへ文脈を短く正確に引き継げます。
+        </p>
+      </section>
+
+      <section class="help-section">
+        <h3>3. IDEA_SPEC.md と JSON の使い分け</h3>
+        <ul>
+          <li><strong>IDEA_SPEC.md</strong>: YAMLフロントマター付きの仕様書Markdown。別のAIチャットやリポジトリへアイデアの現在地と履歴を渡す用途に使います。</li>
+          <li><strong>JSON保存 / JSON読込</strong>: 全アイデアと履歴の完全バックアップ・別端末への移行に使います。</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" data-testid="toast"></div>
+
+  <script>
+    // === SECTION: CONSTANTS & CONFIG ===
+    const STORAGE_KEY = 'idea_forge_v1';
+    const SCHEMA_VERSION = '1.0';
+
+    const ACTIONS = {
+      brainstorm: {
+        id: 'brainstorm',
+        label: '① 壁打ち（広げる）',
+        task: [
+          '現在の雑メモ・違和感をもとに、コア価値の切り口や別アプローチを3案提示してください。',
+          '各案について「想定ユーザー」「刺さる理由」「最初に確かめるべき仮説」を簡潔に整理してください。'
+        ].join('\n')
+      },
+      subtract: {
+        id: 'subtract',
+        label: '② 引き算（削る）',
+        task: [
+          '現在のアイデアから「今やらなくてよい機能・過剰な前提」を大胆に削ぎ落としてください。',
+          'コア体験（1行）と「やらないことリスト」を明確化し、最小構成（v1 MVP）のスコープに絞り込んでください。'
+        ].join('\n')
+      },
+      prototype: {
+        id: 'prototype',
+        label: '③ 試作（形にする）',
+        task: [
+          'コア体験を最短で検証できる「単一HTMLファイル完結のプロトタイプ」（外部API・ビルドツール不要）を設計・出力してください。',
+          '併せて、人間がすぐ試せる「稼働チェック3項目」（操作手順と期待結果）を提示してください。'
+        ].join('\n')
+      },
+      iterate: {
+        id: 'iterate',
+        label: '④ 検証・再練り（磨く）',
+        task: [
+          '貼り戻された稼働結果と違和感をもとに、最も重要なボトルネックを特定してください。',
+          '一度に広げず、次の一手として「最大1〜2点の具体的な改善案」と検証基準だけを提示してください。'
+        ].join('\n')
+      }
+    };
+
+    // === SECTION: PURE FORMATTERS & DOMAIN LOGIC ===
+    function escapeXmlText(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeYamlString(value) {
+      return JSON.stringify(String(value ?? ''));
+    }
+
+    function getActionDef(actionId) {
+      return ACTIONS[actionId] || ACTIONS.brainstorm;
+    }
+
+    function buildPrompt(project) {
+      const actionDef = getActionDef(project.action);
+      const lines = [
+        '<idea_forge_prompt>',
+        '  <meta>',
+        `    <schema_version>${SCHEMA_VERSION}</schema_version>`,
+        `    <project>${escapeXmlText(project.name || '無題のアイデア')}</project>`,
+        `    <action_id>${actionDef.id}</action_id>`,
+        `    <action_label>${escapeXmlText(actionDef.label)}</action_label>`,
+        '  </meta>'
+      ];
+
+      if (project.includeAiContract) {
+        lines.push(
+          '  <constraints>',
+          '    <subtraction_first>機能追加より削ぎ落としとコア体験の明確化を優先する</subtraction_first>',
+          '    <single_variable_rule>一度の提案・検証で変える変数は最大1〜2点に絞る</single_variable_rule>',
+          '    <local_first>外部APIや複雑なビルド構成を避け、ローカル完結で検証できる形を優先する</local_first>',
+          '    <response_language>Japanese</response_language>',
+          '  </constraints>'
+        );
+      }
+
+      const rawNotes = (project.rawNotes || '').trim();
+      if (rawNotes) {
+        lines.push('  <raw_notes>', rawNotes, '  </raw_notes>');
+      }
+
+      const coreAndNonGoals = (project.coreAndNonGoals || '').trim();
+      if (coreAndNonGoals) {
+        lines.push('  <core_and_non_goals>', coreAndNonGoals, '  </core_and_non_goals>');
+      }
+
+      const aiLog = (project.aiLog || '').trim();
+      if (aiLog) {
+        lines.push('  <ai_log>', aiLog, '  </ai_log>');
+      }
+
+      lines.push('  <task>', actionDef.task, '  </task>');
+
+      if (project.includeAiContract) {
+        lines.push(
+          '  <output_contract>',
+          '    回答の末尾に、次の貼り戻し用ブロックを必ず含めてください（3〜6行の簡潔な箇条書き要約）。',
+          '    === PASTE_BACK_START ===',
+          '    - 採用方針 / 決めたこと:',
+          '    - 削ったこと / やらないこと:',
+          '    - 次の検証ポイント / 気づき:',
+          '    === PASTE_BACK_END ===',
+          '  </output_contract>'
+        );
+      }
+
+      lines.push('</idea_forge_prompt>');
+      return lines.join('\n');
+    }
+
+    function buildSpecMd(project) {
+      const actionDef = getActionDef(project.action);
+      const updatedAt = project.updatedAt || new Date().toISOString();
+      const rawNotes = (project.rawNotes || '').trim() || '_未入力_';
+      const coreAndNonGoals = (project.coreAndNonGoals || '').trim() || '_未入力_';
+      const aiLog = (project.aiLog || '').trim() || '_未入力_';
+      const history = Array.isArray(project.history) ? project.history : [];
+
+      const parts = [
+        '---',
+        `schema_version: ${escapeYamlString(SCHEMA_VERSION)}`,
+        'source_app: "Idea Forge"',
+        `project: ${escapeYamlString(project.name || '無題のアイデア')}`,
+        `current_action: ${escapeYamlString(actionDef.id)}`,
+        `updated_at: ${escapeYamlString(updatedAt)}`,
+        '---',
+        '',
+        `# ${project.name || '無題のアイデア'}`,
+        '',
+        '## 1) いま考えていること / 雑メモ・違和感',
+        '',
+        rawNotes,
+        '',
+        '## 2) コア体験（1行）＆ やらないこと',
+        '',
+        coreAndNonGoals,
+        '',
+        '## 3) AIからの採用・検証ログ（貼り戻し枠）',
+        '',
+        aiLog,
+        '',
+        '## iteration_history',
+        ''
+      ];
+
+      if (history.length === 0) {
+        parts.push('_履歴はまだありません_');
+      } else {
+        history.forEach((item, index) => {
+          const itemAction = getActionDef(item.action);
+          parts.push(
+            `### ${index + 1}. [${itemAction.label}] ${item.createdAt || ''}`,
+            '',
+            '```xml',
+            item.text || '',
+            '```',
+            ''
+          );
+        });
+      }
+
+      return parts.join('\n').trimEnd() + '\n';
+    }
+
+    function shouldAppendHistory(history, action, text) {
+      if (!Array.isArray(history) || history.length === 0) return true;
+      const latest = history[0];
+      return !(latest && latest.action === action && latest.text === text);
+    }
+
+    function createId(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function createDefaultProject(name = '新しいアイデア') {
+      return {
+        id: createId('proj'),
+        name,
+        action: 'brainstorm',
+        includeAiContract: true,
+        rawNotes: '',
+        coreAndNonGoals: '',
+        aiLog: '',
+        updatedAt: new Date().toISOString(),
+        history: []
+      };
+    }
+
+    function createInitialState() {
+      const initialProject = createDefaultProject('最初のアイデア');
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        activeProjectId: initialProject.id,
+        projects: [initialProject]
+      };
+    }
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.projects) || raw.projects.length === 0) {
+        return null;
+      }
+
+      const projects = raw.projects.map((p, idx) => ({
+        id: typeof p.id === 'string' && p.id.trim() ? p.id : createId(`proj${idx}`),
+        name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `アイデア ${idx + 1}`,
+        action: ACTIONS[p.action] ? p.action : 'brainstorm',
+        includeAiContract: typeof p.includeAiContract === 'boolean' ? p.includeAiContract : true,
+        rawNotes: typeof p.rawNotes === 'string' ? p.rawNotes : '',
+        coreAndNonGoals: typeof p.coreAndNonGoals === 'string' ? p.coreAndNonGoals : '',
+        aiLog: typeof p.aiLog === 'string' ? p.aiLog : '',
+        updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : new Date().toISOString(),
+        history: Array.isArray(p.history)
+          ? p.history
+              .filter((h) => h && typeof h.text === 'string')
+              .map((h) => ({
+                id: typeof h.id === 'string' ? h.id : createId('hist'),
+                action: ACTIONS[h.action] ? h.action : 'brainstorm',
+                createdAt: typeof h.createdAt === 'string' ? h.createdAt : new Date().toISOString(),
+                text: h.text
+              }))
+          : []
+      }));
+
+      const hasActive = projects.some((p) => p.id === raw.activeProjectId);
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        activeProjectId: hasActive ? raw.activeProjectId : projects[0].id,
+        projects
+      };
+    }
+
+    function formatDateTime(isoString) {
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return isoString || '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    // === SECTION: STORAGE ===
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return normalizeState(parsed) || createInitialState();
+      } catch (_err) {
+        return createInitialState();
+      }
+    }
+
+    function saveState(nextState) {
+      nextState.schemaVersion = SCHEMA_VERSION;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch (_err) {
+        showToast('保存容量の上限に達したため自動保存できませんでした');
+      }
+    }
+
+    // === SECTION: STATE & DOM REFERENCES ===
+    let state = loadState();
+    let toastTimer = null;
+
+    const els = {
+      projectSelect: document.getElementById('projectSelect'),
+      newProjectBtn: document.getElementById('newProjectBtn'),
+      exportJsonBtn: document.getElementById('exportJsonBtn'),
+      importJsonBtn: document.getElementById('importJsonBtn'),
+      importJsonInput: document.getElementById('importJsonInput'),
+      helpOpenBtn: document.getElementById('helpOpenBtn'),
+      actionButtons: Array.from(document.querySelectorAll('.action-tab')),
+      aiOptimizeToggle: document.getElementById('aiOptimizeToggle'),
+      rawNotesInput: document.getElementById('rawNotesInput'),
+      coreNonGoalsInput: document.getElementById('coreNonGoalsInput'),
+      aiLogInput: document.getElementById('aiLogInput'),
+      clearInputsBtn: document.getElementById('clearInputsBtn'),
+      copyRecordBtn: document.getElementById('copyRecordBtn'),
+      promptPreview: document.getElementById('promptPreview'),
+      exportSpecBtn: document.getElementById('exportSpecBtn'),
+      copySpecBtn: document.getElementById('copySpecBtn'),
+      historyCount: document.getElementById('historyCount'),
+      historyList: document.getElementById('historyList'),
+      helpModal: document.getElementById('helpModal'),
+      helpCloseBtn: document.getElementById('helpCloseBtn'),
+      toast: document.getElementById('toast')
+    };
+
+    function getActiveProject() {
+      const found = state.projects.find((p) => p.id === state.activeProjectId);
+      if (found) return found;
+      state.activeProjectId = state.projects[0].id;
+      return state.projects[0];
+    }
+
+    // === SECTION: CLIPBOARD & DOWNLOAD HELPERS ===
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.top = '-9999px';
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand('copy');
+      document.body.removeChild(helper);
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // === SECTION: RENDERING ===
+    function renderProjectSelect() {
+      els.projectSelect.innerHTML = '';
+      state.projects.forEach((project) => {
+        const option = document.createElement('option');
+        option.value = project.id;
+        option.textContent = project.name;
+        if (project.id === state.activeProjectId) {
+          option.selected = true;
+        }
+        els.projectSelect.appendChild(option);
+      });
+    }
+
+    function renderInputs(project) {
+      els.actionButtons.forEach((btn) => {
+        const isActive = btn.dataset.action === project.action;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+
+      els.aiOptimizeToggle.checked = Boolean(project.includeAiContract);
+
+      if (els.rawNotesInput.value !== project.rawNotes) {
+        els.rawNotesInput.value = project.rawNotes;
+      }
+      if (els.coreNonGoalsInput.value !== project.coreAndNonGoals) {
+        els.coreNonGoalsInput.value = project.coreAndNonGoals;
+      }
+      if (els.aiLogInput.value !== project.aiLog) {
+        els.aiLogInput.value = project.aiLog;
+      }
+    }
+
+    function renderPreview(project) {
+      els.promptPreview.textContent = buildPrompt(project);
+    }
+
+    function renderHistory(project) {
+      const history = project.history || [];
+      els.historyCount.textContent = `${history.length}件`;
+      els.historyList.innerHTML = '';
+
+      if (history.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'history-empty';
+        empty.textContent = 'まだ履歴はありません。「コピーして履歴に記録」を押すとここに残ります。';
+        els.historyList.appendChild(empty);
+        return;
+      }
+
+      history.forEach((entry) => {
+        const actionDef = getActionDef(entry.action);
+
+        const card = document.createElement('article');
+        card.className = 'history-item';
+        card.dataset.testid = 'history-item';
+
+        const header = document.createElement('div');
+        header.className = 'history-item-header';
+
+        const meta = document.createElement('div');
+        meta.className = 'history-meta';
+
+        const badge = document.createElement('span');
+        badge.className = 'action-badge';
+        badge.dataset.testid = 'history-item-badge';
+        badge.textContent = actionDef.label;
+
+        const time = document.createElement('span');
+        time.className = 'history-time';
+        time.textContent = formatDateTime(entry.createdAt);
+
+        meta.appendChild(badge);
+        meta.appendChild(time);
+
+        const actions = document.createElement('div');
+        actions.className = 'history-item-actions';
+
+        const recopyBtn = document.createElement('button');
+        recopyBtn.type = 'button';
+        recopyBtn.className = 'btn btn-sm';
+        recopyBtn.dataset.testid = 'history-recopy-btn';
+        recopyBtn.textContent = '再コピー';
+        recopyBtn.addEventListener('click', async () => {
+          try {
+            await copyToClipboard(entry.text);
+            showToast('履歴からプロンプトを再コピーしました');
+          } catch (_err) {
+            showToast('クリップボードへのコピーに失敗しました');
+          }
+        });
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-sm btn-danger';
+        deleteBtn.dataset.testid = 'history-delete-btn';
+        deleteBtn.textContent = '削除';
+        deleteBtn.addEventListener('click', () => {
+          project.history = project.history.filter((h) => h.id !== entry.id);
+          project.updatedAt = new Date().toISOString();
+          saveState(state);
+          renderHistory(project);
+          showToast('履歴を1件削除しました');
+        });
+
+        actions.appendChild(recopyBtn);
+        actions.appendChild(deleteBtn);
+
+        header.appendChild(meta);
+        header.appendChild(actions);
+
+        const content = document.createElement('pre');
+        content.className = 'history-content';
+        content.textContent = entry.text;
+
+        card.appendChild(header);
+        card.appendChild(content);
+        els.historyList.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      const project = getActiveProject();
+      renderProjectSelect();
+      renderInputs(project);
+      renderPreview(project);
+      renderHistory(project);
+    }
+
+    // === SECTION: MODAL & TOAST ===
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add('is-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.remove('is-visible');
+      }, 2600);
+    }
+
+    function openHelpModal() {
+      els.helpModal.classList.add('is-open');
+      els.helpCloseBtn.focus();
+    }
+
+    function closeHelpModal() {
+      if (!els.helpModal.classList.contains('is-open')) return;
+      els.helpModal.classList.remove('is-open');
+      els.helpOpenBtn.focus();
+    }
+
+    // === SECTION: EVENT HANDLERS & ACTIONS ===
+    function updateActiveProjectField(field, value) {
+      const project = getActiveProject();
+      project[field] = value;
+      project.updatedAt = new Date().toISOString();
+      saveState(state);
+      renderPreview(project);
+    }
+
+    function bindEvents() {
+      els.projectSelect.addEventListener('change', (event) => {
+        state.activeProjectId = event.target.value;
+        saveState(state);
+        renderAll();
+      });
+
+      els.newProjectBtn.addEventListener('click', () => {
+        const name = window.prompt('新しいアイデア名を入力してください', `アイデア ${state.projects.length + 1}`);
+        if (name === null) return;
+        const trimmed = name.trim() || `アイデア ${state.projects.length + 1}`;
+        const nextProject = createDefaultProject(trimmed);
+        state.projects.unshift(nextProject);
+        state.activeProjectId = nextProject.id;
+        saveState(state);
+        renderAll();
+        showToast(`「${trimmed}」を作成しました`);
+      });
+
+      els.exportJsonBtn.addEventListener('click', () => {
+        const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        downloadTextFile(
+          `idea-forge-${stamp}.json`,
+          JSON.stringify(state, null, 2),
+          'application/json;charset=utf-8'
+        );
+        showToast('JSONバックアップを保存しました');
+      });
+
+      els.importJsonBtn.addEventListener('click', () => {
+        els.importJsonInput.value = '';
+        els.importJsonInput.click();
+      });
+
+      els.importJsonInput.addEventListener('change', async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const normalized = normalizeState(parsed);
+          if (!normalized) {
+            showToast('JSON形式が正しくありません');
+            return;
+          }
+          state = normalized;
+          saveState(state);
+          renderAll();
+          showToast('JSONデータを読み込みました');
+        } catch (_err) {
+          showToast('JSONの読み込みに失敗しました');
+        }
+      });
+
+      els.actionButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const project = getActiveProject();
+          project.action = btn.dataset.action;
+          project.updatedAt = new Date().toISOString();
+          saveState(state);
+          renderInputs(project);
+          renderPreview(project);
+        });
+      });
+
+      els.aiOptimizeToggle.addEventListener('change', (event) => {
+        updateActiveProjectField('includeAiContract', event.target.checked);
+      });
+
+      els.rawNotesInput.addEventListener('input', (event) => {
+        updateActiveProjectField('rawNotes', event.target.value);
+      });
+
+      els.coreNonGoalsInput.addEventListener('input', (event) => {
+        updateActiveProjectField('coreAndNonGoals', event.target.value);
+      });
+
+      els.aiLogInput.addEventListener('input', (event) => {
+        updateActiveProjectField('aiLog', event.target.value);
+      });
+
+      els.clearInputsBtn.addEventListener('click', () => {
+        const ok = window.confirm('3つの入力欄をクリアしますか？（練り履歴は維持されます）');
+        if (!ok) return;
+        const project = getActiveProject();
+        project.rawNotes = '';
+        project.coreAndNonGoals = '';
+        project.aiLog = '';
+        project.updatedAt = new Date().toISOString();
+        saveState(state);
+        renderInputs(project);
+        renderPreview(project);
+        showToast('入力欄をクリアしました（履歴は維持）');
+      });
+
+      els.copyRecordBtn.addEventListener('click', async () => {
+        const project = getActiveProject();
+        const promptText = buildPrompt(project);
+        try {
+          await copyToClipboard(promptText);
+        } catch (_err) {
+          showToast('クリップボードへのコピーに失敗しました');
+          return;
+        }
+
+        if (shouldAppendHistory(project.history, project.action, promptText)) {
+          project.history.unshift({
+            id: createId('hist'),
+            action: project.action,
+            createdAt: new Date().toISOString(),
+            text: promptText
+          });
+          project.updatedAt = new Date().toISOString();
+          saveState(state);
+          renderHistory(project);
+          showToast('コピーして履歴に記録しました');
+        } else {
+          showToast('コピーしました（直前と同一のため履歴追加をスキップ）');
+        }
+      });
+
+      els.exportSpecBtn.addEventListener('click', () => {
+        const project = getActiveProject();
+        const md = buildSpecMd(project);
+        downloadTextFile('IDEA_SPEC.md', md, 'text/markdown;charset=utf-8');
+        showToast('IDEA_SPEC.md を書き出しました');
+      });
+
+      els.copySpecBtn.addEventListener('click', async () => {
+        const project = getActiveProject();
+        const md = buildSpecMd(project);
+        try {
+          await copyToClipboard(md);
+          showToast('IDEA_SPEC.md 全文をコピーしました');
+        } catch (_err) {
+          showToast('IDEA_SPEC.md のコピーに失敗しました');
+        }
+      });
+
+      els.helpOpenBtn.addEventListener('click', openHelpModal);
+      els.helpCloseBtn.addEventListener('click', closeHelpModal);
+      els.helpModal.addEventListener('click', (event) => {
+        if (event.target === els.helpModal) {
+          closeHelpModal();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeHelpModal();
+        }
+      });
+    }
+
+    // === SECTION: INIT & SERVICE WORKER ===
+    saveState(state);
+    renderAll();
+    bindEvents();
+
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
