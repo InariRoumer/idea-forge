@@ -702,6 +702,17 @@
           <li><strong>JSON保存 / JSON読込</strong>: 全アイデアと履歴の完全バックアップ・別端末への移行に使います。</li>
         </ul>
       </section>
+
+      <section class="help-section">
+        <h3>4. 新しいPWAを公開する流れ（タブレット用）</h3>
+        <ul>
+          <li><strong>1. GitHub新規作成</strong>：ブラウザで New repository を開き、Public ＆「Add a README file」を ON にして作成する。</li>
+          <li><strong>2. Antigravityで生成</strong>：プロジェクト選択から作成したリポジトリを選び、ルート直下に 4ファイル（index.html / manifest.json / sw.js / icon.svg）を作成させる。</li>
+          <li><strong>3. mainへ反映</strong>：自動で Push されていなければ、GitHub上の Pull requests から Merge して main に取り込む。</li>
+          <li><strong>4. GitHub Pages公開</strong>：リポジトリの Settings ＞ Pages で Branch を main（/ root）にして Save（1〜2分でURL公開）。</li>
+          <li><strong>5. インストール</strong>：公開URLをChromeで開き、メニュー「︙」＞「ホーム画面に追加」で完了。</li>
+        </ul>
+      </section>
     </div>
   </div>
 
